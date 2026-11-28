@@ -5,8 +5,13 @@ LOCAL_TAR?=$(GCP_DOWNLOAD_TMP_DIR)/data.tar
 download_seq:
 	$(_start)
 	mkdir -p $(GCP_DOWNLOAD_TMP_DIR)
-	curl -s -o $(LOCAL_TAR).bz2 -L "$(GCP_DOWNLOAD_URL)"
-	lbzip2 -n 32 -d $(LOCAL_TAR).bz2
+	curl -s -o $(LOCAL_TAR).dl -L "$(GCP_DOWNLOAD_URL)"
+# the tarball arrives either bz2-compressed or plain
+	if [ "$$(head -c 3 $(LOCAL_TAR).dl)" = "BZh" ]; then \
+		mv $(LOCAL_TAR).dl $(LOCAL_TAR).bz2 && lbzip2 -n 32 -d $(LOCAL_TAR).bz2; \
+	else \
+		mv $(LOCAL_TAR).dl $(LOCAL_TAR); \
+	fi
 	tar tf $(LOCAL_TAR)
 	cd $(GCP_DOWNLOAD_TMP_DIR) && tar xvf $(LOCAL_TAR) && rm $(LOCAL_TAR)
 #	gsutil -m rsync -x ".dsub*" -R $(GCP_DOWNLOAD_TMP_DIR) $(GCP_DOWNLOAD_DESTINATION_BUCKET)

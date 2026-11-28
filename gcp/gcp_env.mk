@@ -33,9 +33,9 @@ denv_old: validate_env
 	       -v /var/run/docker.sock:/var/run/docker.sock \
 	       -w /makeshift/$(GCP_PIPELINE_RELATIVE_DIR) \
 	       $(GCP_GCR_IMAGE_PATH) \
-	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(PROJECT_NAME)]] \w % '\" >> ~/.bashrc && make m=gcp mount_buckets bucket_summary && bash"; echo "RC=$$?"; date
+	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(DENV_LABEL)]] \w % '\" >> ~/.bashrc && make m=gcp mount_buckets bucket_summary && bash"; echo "RC=$$?"; date
 
-CONTAINER_NAME:=$(PIPELINE_NAME)-$(PROJECT_NAME)-$(shell bash -c 'echo $$RANDOM')
+CONTAINER_NAME:=$(PIPELINE_NAME)-$(DENV_LABEL)-$(shell bash -c 'echo $$RANDOM')
 denv: validate_env
 	docker run -d -it --platform=$(GCP_PLATFORM) --name $(CONTAINER_NAME) \
 	       --cap-add SYS_ADMIN --device /dev/fuse --security-opt apparmor:unconfined \
@@ -61,7 +61,7 @@ denv: validate_env
 	       -v /var/run/docker.sock:/var/run/docker.sock \
 	       -w /makeshift/$(GCP_PIPELINE_RELATIVE_DIR) \
 	       $(GCP_GCR_IMAGE_PATH) \
-	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(PROJECT_NAME)]] \w % '\" >> ~/.bashrc && make m=gcp mount_buckets bucket_summary && bash"
+	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(DENV_LABEL)]] \w % '\" >> ~/.bashrc && make m=gcp mount_buckets bucket_summary && bash"
 	docker attach $(CONTAINER_NAME); echo "RC=$$?"; date
 	docker rm $(CONTAINER_NAME)
 
@@ -144,7 +144,7 @@ denv_ro_down:
 
 denv_ro_restart: denv_ro_down denv_ro
 
-CONTAINER_NAME:=$(PIPELINE_NAME)-$(PROJECT_NAME)-$(shell bash -c 'echo $$RANDOM')
+CONTAINER_NAME:=$(PIPELINE_NAME)-$(DENV_LABEL)-$(shell bash -c 'echo $$RANDOM')
 denv2:
 	docker run -d -it --name $(CONTAINER_NAME) \
 	       --cap-add SYS_ADMIN --device /dev/fuse --security-opt apparmor:unconfined \
@@ -168,7 +168,7 @@ denv2:
 	       -v /var/run/docker.sock:/var/run/docker.sock \
 	       -w /makeshift/$(GCP_PIPELINE_RELATIVE_DIR) \
 	       $(GCP_GCR_IMAGE_PATH) \
-	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(PROJECT_NAME)]] \w % '\" >> ~/.bashrc && bash"
+	       bash -c "echo \"export PS1='[[$(PIPELINE_NAME):$(DENV_LABEL)]] \w % '\" >> ~/.bashrc && bash"
 	docker attach $(CONTAINER_NAME); echo "RC=$$?"; date
 
 # all system logs:

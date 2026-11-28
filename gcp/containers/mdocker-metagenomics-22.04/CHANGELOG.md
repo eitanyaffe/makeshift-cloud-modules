@@ -2,6 +2,27 @@
 
 Newest-first. Each stanza covers the `GCP_IMAGE_VER` label in the heading. For deeper context see git history and the `details.txt` snapshots under `gs://${GCP_PROJECT_ID}-image-tool-versions/mdocker-metagenomics-22.04/vX.YY/{dsub,local}/`.
 
+## v1.11 — 2026-11-23 (mode: mode-2-add)
+
+Add the ISfinder insertion-sequence collection at `/opt/isfinder`
+(`ISFINDER_DIR`), for the cme_ann ISfinder search.
+
+ISfinder offers no bulk download, so the image takes the 2020-10 snapshot of
+the thanhleviet/ISfinder-sequences mirror, pinned to commit `bedbeb5` and
+checked by md5: `IS.fna` (5,970 IS sequences), `IS.faa` (8,433 transposase
+proteins), `IS.csv` (family, group, origin, accession).
+
+### added
+- ISfinder sequences, mirror commit `bedbeb5c16618eca3e16ef74adf865d6b88cafb5`
+  (appendix block, marked for relocation next to the CONJScan models).
+- `tools_versions.sh` reports `isfinder commit=bedbeb5 n_is=5970`.
+- No tool version changes.
+
+### notes
+- The `details.txt` snapshot for v1.11 was not taken. The files were checked
+  in a v1.11 container instead (commit, sequence counts, md5).
+- Containers need a restart to get `/opt/isfinder`.
+
 ## v1.10 — 2026-10-27 (mode: mode-2-patch)
 
 Retry `ListJobs` in dsub's google-batch provider so a Batch control-plane

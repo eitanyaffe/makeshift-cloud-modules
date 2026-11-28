@@ -249,6 +249,14 @@ printf "$FMT" system "bash"   "$(bash --version 2>/dev/null | head -1 || echo MI
 printf "$FMT" system "kernel" "$(uname -r)"
 
 echo ""
+echo "# ISfinder sequences (pinned mirror commit)"
+if [ -s /opt/isfinder/IS.fna ] && [ -s /opt/isfinder/COMMIT ]; then
+    printf "$FMT" special "isfinder" "commit=$(cut -c1-7 /opt/isfinder/COMMIT) n_is=$(grep -c '^>' /opt/isfinder/IS.fna)"
+else
+    printf "$FMT" special "isfinder" "MISSING"
+fi
+
+echo ""
 echo "# eggnog-mapper (pinned tarball)"
 EGG_DIR=/eggNOG/eggnog-mapper-2.1.13
 if [ -f $EGG_DIR/eggnogmapper/version.py ]; then

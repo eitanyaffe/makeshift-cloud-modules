@@ -645,6 +645,45 @@ COPY glg /usr/local/bin/glg
 RUN chmod +x /usr/local/bin/glg
 
 #############################################################################################
+# appendix
+#############################################################################################
+
+# APPENDIX-ADDED 2026-11-22: relocate to "macsyfinder + CONJScan models" in next reorg
+# ISfinder insertion sequences (DNA, transposase proteins, metadata); used by the cme_ann
+# ISfinder search. ISfinder has no bulk download; this is the 2020-10 snapshot of a mirror
+ARG ISFINDER_COMMIT=bedbeb5c16618eca3e16ef74adf865d6b88cafb5
+ENV ISFINDER_DIR=/opt/isfinder
+RUN mkdir -p $ISFINDER_DIR && cd $ISFINDER_DIR && \
+    for f in IS.fna IS.faa IS.csv README.md; do \
+        wget -nv https://raw.githubusercontent.com/thanhleviet/ISfinder-sequences/${ISFINDER_COMMIT}/$f; \
+    done && \
+    printf '%s  %s\n' \
+        042a310ccf1df5c907a2c85bf9da3094 IS.fna \
+        bb546f64f7c8097fedccfd748f65f2a9 IS.faa \
+        f7b0ccb38507e1cbed46bef936929245 IS.csv | md5sum -c - && \
+    echo "${ISFINDER_COMMIT}" > COMMIT
+
+# APPENDIX-ADDED 2026-11-26: relocate to "assemblers" (replacing the v0.5.1 wget block) in next reorg
+# myloasm v0.7.1, built from source: upstream publishes no binary for v0.7.1. Overwrites the
+# v0.5.1 binary at /usr/local/bin/myloasm. Mirrors upstream CI (rust 1.85.0, default avx2
+# feature) plus --locked; the toolchain lives in a throwaway dir removed in the same layer.
+# Checked out by commit: upstream also has a branch named v0.7.1, which `clone --branch` prefers.
+# No --version check here: the avx2 binary fails under arm64 emulation; details.txt verifies it.
+# The v0.7.1 tag still self-reports "0.7.1-dev" (upstream did not bump Cargo.toml).
+ARG MYLOASM_TAG=v0.7.1
+ARG MYLOASM_COMMIT=096a222231151c659eab567e1899e0b5cbf344c9
+ARG MYLOASM_RUST=1.85.0
+RUN export RUSTUP_HOME=/tmp/rust/rustup CARGO_HOME=/tmp/rust/cargo && \
+    curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path --default-toolchain ${MYLOASM_RUST} && \
+    git clone https://github.com/bluenote-1577/myloasm.git /tmp/myloasm && \
+    cd /tmp/myloasm && git checkout ${MYLOASM_COMMIT} && git submodule update --init --recursive && \
+    test "$(git rev-parse HEAD)" = "$(git rev-parse refs/tags/${MYLOASM_TAG}^{commit})" && \
+    $CARGO_HOME/bin/cargo install --locked --path . --root /tmp/myloasm-install && \
+    mv /tmp/myloasm-install/bin/myloasm /usr/local/bin/myloasm && \
+    cd / && rm -rf /tmp/rust /tmp/myloasm /tmp/myloasm-install && \
+    test -x /usr/local/bin/myloasm
+
+#############################################################################################
 # image identity (kept last: version bumps only invalidate this tiny layer, not the whole image)
 #############################################################################################
 

@@ -64,7 +64,7 @@ GCP_CONTAINER_DIR?=$(_md)/containers/$(GCP_IMAGE_NAME)
 
 # mdocker image version: bump when the Dockerfile actually changes tool behavior
 # (see modules/dev/MAKESHIFT_PATTERNS.md sec 20 for the bump policy).
-GCP_IMAGE_VER?=v1.10
+GCP_IMAGE_VER?=v1.11
 
 GCP_DOCKERHUB_BASE?=eitanyaffe
 GCP_DOCKERHUB_IMAGE?=$(GCP_DOCKERHUB_BASE)/$(GCP_IMAGE_NAME):$(GCP_IMAGE_VER)
@@ -189,6 +189,9 @@ GCP_MS_PROJECT_NAME?=$(PROJECT_NAME)
 
 # mount locally under here
 GCP_LOCAL_MOUNT_PATH?=$(HOME)/$(PROJECT_NAME)
+
+# label of the read-write denv container: its name and shell prompt
+DENV_LABEL?=$(PROJECT_NAME)
 
 # these directories are downloaded (and not mounted)
 GCP_DSUB_IDIR_VARS?=NA
