@@ -317,6 +317,15 @@ $(call _class,url,GCP_DOWNLOAD_URL GCP_DOWNLOAD_DESTINATION_BUCKET)
 # files will be stored on this bucket
 GCP_DOWNLOAD_DESTINATION_BUCKET?=specify_destination_bucket
 
+# tab-delimited table with one row per tarball, fields: id, dest, md5 (NA if unknown), url
+GCP_DOWNLOAD_TABLE?=specify_download_table
+
+# table ids to download with d_download, one cloud job per id
+id?=
+
+# accepted md5sums of the downloaded tarballs, no check if empty
+GCP_DOWNLOAD_MD5S?=
+
 GCP_DOWNLOAD_MACHINE?=n2-standard-32
 GCP_DOWNLOAD_DISK_GB?=1500
 
